@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "notes": "Parts are drawn procedurally by RobotRenderer from the 'sprite' spec. To use real art, add an entry to 'atlases' and give a part sprite {\"atlas\":\"name\",\"x\":0,\"y\":0,\"w\":16,\"h\":16,\"anchor\":{\"x\":8,\"y\":8}}.",
+  "atlases": {},
+  "base": { "accuracy": 60, "evasion": 5, "range": 3 },
+  "neutralPalette": { "primary": "#6b7280", "secondary": "#4b5563", "light": "#9ca3af", "dark": "#1f2937", "accent": "#e5e7eb", "glow": "#e5e7eb" },
+  "rarities": {
+    "common": { "name": "Common", "color": "#9aa3ad" },
+    "uncommon": { "name": "Uncommon", "color": "#5fd07a" },
+    "rare": { "name": "Rare", "color": "#4aa8ff" },
+    "epic": { "name": "Epic", "color": "#b676ff" },
+    "legendary": { "name": "Legendary", "color": "#ffa63d" }
+  },
+  "factions": {
+    "titan": {
+      "name": "Titan Industries",
+      "tagline": "Heavy armor, high HP, slow",
+      "ui": "#e8892b",
+      "passive": "Hardened: takes 10% less damage from critical hits",
+      "mods": { "hp": 0.25, "armor": 0.20, "energy": -0.10, "move": -1 },
+      "palette": { "primary": "#4a4d57", "secondary": "#30333b", "light": "#6e7381", "dark": "#15161a", "accent": "#e8892b", "glow": "#ff4a3d" }
+    },
+    "nova": {
+      "name": "Nova Dynamics",
+      "tagline": "High energy, fast, fragile",
+      "ui": "#38c6ff",
+      "passive": "Overclock: first ability each mission costs no energy",
+      "mods": { "hp": -0.10, "armor": -0.10, "energy": 0.25, "move": 1 },
+      "palette": { "primary": "#a5b8d0", "secondary": "#6280a0", "light": "#dbe8f5", "dark": "#1f2d44", "accent": "#38c6ff", "glow": "#7fe3ff" }
+    },
+    "scrap": {
+      "name": "Scrap Union",
+      "tagline": "Improvised, flexible, cheap",
+      "ui": "#c9a23a",
+      "passive": "Jury-rig: repairs cost 15% less",
+      "mods": { "hp": 0.0, "armor": -0.05, "energy": 0.0, "move": 0 },
+      "palette": { "primary": "#76713a", "secondary": "#8c5b33", "light": "#aea45a", "dark": "#2a2615", "accent": "#e0903a", "glow": "#ffb347" }
+    }
+  },
+  "presets": {
+    "titan": { "chassis": "titan_chassis_mk1", "head": "titan_head_helm", "armL": "titan_arm_gatling", "armR": "titan_arm_cannon", "legs": "titan_legs_biped", "shoulderL": "titan_sh_missile", "shoulderR": "titan_sh_shield", "back": "titan_back_radiator", "core": "core_military" },
+    "nova": { "chassis": "nova_chassis_mk1", "head": "nova_head_dome", "armL": "nova_arm_laser", "armR": "nova_arm_plasma", "legs": "nova_legs_hover", "shoulderL": "nova_sh_sensor", "shoulderR": "nova_sh_energy", "back": "nova_back_wings", "core": "core_advanced" },
+    "scrap": { "chassis": "scrap_chassis_mk1", "head": "scrap_head_cyclops", "armL": "scrap_arm_saw", "armR": "scrap_arm_flamer", "legs": "scrap_legs_quad", "shoulderL": "scrap_sh_crate", "shoulderR": "scrap_sh_crate", "back": "scrap_back_pipes", "core": "core_civilian" }
+  },
+  "parts": {
+    "chassis": [
+      { "id": "titan_chassis_mk1", "name": "Bulwark MK-I", "faction": "titan", "rarity": "common", "weightCap": 130, "maxModule": "L",
+        "stats": { "hp": 200, "armor": 14 }, "sprite": { "gen": "chassis", "style": "heavy", "w": 38, "h": 32 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 33, "z": 4 }, "armL": { "x": 28, "y": 35, "z": 3 }, "armR": { "x": 68, "y": 35, "z": 3 }, "shoulderL": { "x": 29, "y": 32, "z": 5 }, "shoulderR": { "x": 67, "y": 32, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 32, "z": -1 }, "core": { "x": 48, "y": 47, "z": 2 } } },
+      { "id": "titan_chassis_mk2", "name": "Colossus", "faction": "titan", "rarity": "epic", "weightCap": 160, "maxModule": "L",
+        "stats": { "hp": 280, "armor": 22 }, "sprite": { "gen": "chassis", "style": "heavy", "w": 44, "h": 36 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 29, "z": 4 }, "armL": { "x": 25, "y": 31, "z": 3 }, "armR": { "x": 71, "y": 31, "z": 3 }, "shoulderL": { "x": 26, "y": 28, "z": 5 }, "shoulderR": { "x": 70, "y": 28, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 28, "z": -1 }, "core": { "x": 48, "y": 45, "z": 2 } } },
+      { "id": "nova_chassis_mk1", "name": "Aegis-N", "faction": "nova", "rarity": "uncommon", "weightCap": 85, "maxModule": "M",
+        "stats": { "hp": 110, "armor": 6 }, "sprite": { "gen": "chassis", "style": "sleek", "w": 28, "h": 30 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 35, "z": 4 }, "armL": { "x": 33, "y": 36, "z": 3 }, "armR": { "x": 63, "y": 36, "z": 3 }, "shoulderL": { "x": 34, "y": 34, "z": 5 }, "shoulderR": { "x": 62, "y": 34, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 34, "z": -1 }, "core": { "x": 48, "y": 47, "z": 2 } } },
+      { "id": "nova_chassis_mk2", "name": "Vanguard-N", "faction": "nova", "rarity": "rare", "weightCap": 100, "maxModule": "L",
+        "stats": { "hp": 140, "armor": 10 }, "sprite": { "gen": "chassis", "style": "sleek", "w": 32, "h": 32 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 33, "z": 4 }, "armL": { "x": 31, "y": 35, "z": 3 }, "armR": { "x": 65, "y": 35, "z": 3 }, "shoulderL": { "x": 32, "y": 32, "z": 5 }, "shoulderR": { "x": 64, "y": 32, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 32, "z": -1 }, "core": { "x": 48, "y": 47, "z": 2 } } },
+      { "id": "scrap_chassis_mk1", "name": "Rustback", "faction": "scrap", "rarity": "common", "weightCap": 110, "maxModule": "M",
+        "stats": { "hp": 140, "armor": 8 }, "sprite": { "gen": "chassis", "style": "tank", "w": 34, "h": 28 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 37, "z": 4 }, "armL": { "x": 30, "y": 38, "z": 3 }, "armR": { "x": 66, "y": 38, "z": 3 }, "shoulderL": { "x": 31, "y": 36, "z": 5 }, "shoulderR": { "x": 65, "y": 36, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 36, "z": -1 }, "core": { "x": 48, "y": 49, "z": 2 } } },
+      { "id": "scrap_chassis_mk2", "name": "Junkhauler", "faction": "scrap", "rarity": "uncommon", "weightCap": 140, "maxModule": "L",
+        "stats": { "hp": 190, "armor": 12 }, "sprite": { "gen": "chassis", "style": "tank", "w": 40, "h": 30 },
+        "sockets": { "chassis": { "x": 48, "y": 62, "z": 1 }, "head": { "x": 48, "y": 35, "z": 4 }, "armL": { "x": 27, "y": 36, "z": 3 }, "armR": { "x": 69, "y": 36, "z": 3 }, "shoulderL": { "x": 28, "y": 34, "z": 5 }, "shoulderR": { "x": 68, "y": 34, "z": 5 }, "legs": { "x": 48, "y": 58, "z": 0 }, "back": { "x": 48, "y": 34, "z": -1 }, "core": { "x": 48, "y": 47, "z": 2 } } }
+    ],
+    "head": [
+      { "id": "titan_head_helm", "name": "Warden Helm", "faction": "titan", "rarity": "common", "weight": 8, "power": 2, "stats": { "armor": 4, "accuracy": 4 }, "sprite": { "gen": "head", "style": "helmet", "w": 16, "h": 14 } },
+      { "id": "titan_head_visor", "name": "Siege Visor", "faction": "titan", "rarity": "uncommon", "weight": 8, "power": 3, "stats": { "accuracy": 6, "crit": 1 }, "sprite": { "gen": "head", "style": "visor", "w": 16, "h": 14 } },
+      { "id": "nova_head_dome", "name": "Halo Dome", "faction": "nova", "rarity": "rare", "weight": 4, "power": 4, "stats": { "accuracy": 10, "range": 1, "crit": 2 }, "sprite": { "gen": "head", "style": "dome", "w": 14, "h": 17, "antenna": true } },
+      { "id": "nova_head_visor", "name": "Flicker Visor", "faction": "nova", "rarity": "uncommon", "weight": 4, "power": 3, "stats": { "accuracy": 8, "evasion": 3 }, "sprite": { "gen": "head", "style": "visor", "w": 14, "h": 12 } },
+      { "id": "scrap_head_box", "name": "Monitor Head", "faction": "scrap", "rarity": "common", "weight": 5, "power": 2, "stats": { "armor": 1, "accuracy": 3 }, "sprite": { "gen": "head", "style": "box", "w": 14, "h": 17, "antenna": true } },
+      { "id": "scrap_head_cyclops", "name": "Cyclops Eye", "faction": "scrap", "rarity": "uncommon", "weight": 5, "power": 3, "stats": { "accuracy": 6, "range": 1 }, "sprite": { "gen": "head", "style": "cyclops", "w": 14, "h": 13 } }
+    ],
+    "arm": [
+      { "id": "titan_arm_gatling", "name": "Hailstorm Gatling", "faction": "titan", "rarity": "uncommon", "weight": 22, "power": 6, "stats": { "attack": 14, "accuracy": -2, "armor": 3 }, "sprite": { "gen": "arm", "style": "gatling" } },
+      { "id": "titan_arm_cannon", "name": "Breacher Cannon", "faction": "titan", "rarity": "rare", "weight": 28, "power": 8, "stats": { "attack": 24, "accuracy": -6, "armor": 4 }, "sprite": { "gen": "arm", "style": "cannon" } },
+      { "id": "titan_arm_rifle", "name": "Line Rifle", "faction": "titan", "rarity": "common", "weight": 16, "power": 4, "stats": { "attack": 11, "accuracy": 3, "armor": 2 }, "sprite": { "gen": "arm", "style": "rifle" } },
+      { "id": "nova_arm_laser", "name": "Lance Laser", "faction": "nova", "rarity": "uncommon", "weight": 9, "power": 6, "stats": { "attack": 10, "accuracy": 8, "range": 1 }, "sprite": { "gen": "arm", "style": "laser" } },
+      { "id": "nova_arm_plasma", "name": "Arc Plasma", "faction": "nova", "rarity": "rare", "weight": 12, "power": 12, "stats": { "attack": 18, "accuracy": 3 }, "sprite": { "gen": "arm", "style": "cannon", "glow": true } },
+      { "id": "nova_arm_blade", "name": "Photon Blade", "faction": "nova", "rarity": "epic", "weight": 8, "power": 5, "stats": { "attack": 16, "accuracy": 4, "evasion": 3, "range": -1 }, "sprite": { "gen": "arm", "style": "blade" } },
+      { "id": "scrap_arm_claw", "name": "Grapple Claw", "faction": "scrap", "rarity": "common", "weight": 14, "power": 2, "stats": { "attack": 9, "armor": 2 }, "sprite": { "gen": "arm", "style": "claw" } },
+      { "id": "scrap_arm_saw", "name": "Buzzsaw Arm", "faction": "scrap", "rarity": "uncommon", "weight": 16, "power": 4, "stats": { "attack": 15, "accuracy": -1, "range": -1 }, "sprite": { "gen": "arm", "style": "saw" } },
+      { "id": "scrap_arm_flamer", "name": "Rust Flamer", "faction": "scrap", "rarity": "uncommon", "weight": 15, "power": 5, "stats": { "attack": 13 }, "sprite": { "gen": "arm", "style": "flamer" } }
+    ],
+    "legs": [
+      { "id": "titan_legs_biped", "name": "Pillar Legs", "faction": "titan", "rarity": "common", "weight": 30, "power": 3, "stats": { "move": 3, "armor": 6, "hp": 20 }, "sprite": { "gen": "legs", "style": "biped" } },
+      { "id": "titan_legs_tracked", "name": "Bastion Treads", "faction": "titan", "rarity": "rare", "weight": 40, "power": 4, "stats": { "move": 2, "armor": 10, "hp": 30 }, "sprite": { "gen": "legs", "style": "tracked" } },
+      { "id": "nova_legs_biped", "name": "Sprinter Legs", "faction": "nova", "rarity": "uncommon", "weight": 12, "power": 3, "stats": { "move": 5, "evasion": 8 }, "sprite": { "gen": "legs", "style": "biped" } },
+      { "id": "nova_legs_hover", "name": "Ion Hover Pods", "faction": "nova", "rarity": "epic", "weight": 14, "power": 8, "stats": { "move": 6, "evasion": 12 }, "sprite": { "gen": "legs", "style": "hover" } },
+      { "id": "scrap_legs_quad", "name": "Spider Quad", "faction": "scrap", "rarity": "common", "weight": 18, "power": 3, "stats": { "move": 4, "evasion": 6, "hp": 10 }, "sprite": { "gen": "legs", "style": "quad" } },
+      { "id": "scrap_legs_tracked", "name": "Salvage Treads", "faction": "scrap", "rarity": "uncommon", "weight": 30, "power": 2, "stats": { "move": 3, "armor": 6, "hp": 20 }, "sprite": { "gen": "legs", "style": "tracked" } },
+      { "id": "scrap_legs_biped", "name": "Patchwork Legs", "faction": "scrap", "rarity": "common", "weight": 20, "power": 2, "stats": { "move": 4, "armor": 2 }, "sprite": { "gen": "legs", "style": "biped" } }
+    ],
+    "shoulder": [
+      { "id": "titan_sh_missile", "name": "Missile Pod", "faction": "titan", "rarity": "rare", "size": "M", "weight": 10, "power": 4, "stats": { "armor": 2, "attack": 6 }, "sprite": { "gen": "shoulder", "style": "missile" } },
+      { "id": "titan_sh_shield", "name": "Bulwark Plate", "faction": "titan", "rarity": "uncommon", "size": "L", "weight": 14, "power": 1, "stats": { "armor": 8 }, "sprite": { "gen": "shoulder", "style": "shield" } },
+      { "id": "nova_sh_energy", "name": "Flux Cell", "faction": "nova", "rarity": "uncommon", "size": "S", "weight": 3, "power": 1, "stats": { "energy": 15 }, "sprite": { "gen": "shoulder", "style": "energy" } },
+      { "id": "nova_sh_sensor", "name": "Scan Array", "faction": "nova", "rarity": "rare", "size": "S", "weight": 3, "power": 2, "stats": { "accuracy": 4, "range": 1 }, "sprite": { "gen": "shoulder", "style": "sensor" } },
+      { "id": "nova_sh_aegis", "name": "Aegis Core Cell", "faction": "nova", "rarity": "legendary", "size": "M", "weight": 5, "power": 3, "stats": { "energy": 30, "armor": 4, "evasion": 4 }, "sprite": { "gen": "shoulder", "style": "energy" } },
+      { "id": "scrap_sh_crate", "name": "Ammo Crate", "faction": "scrap", "rarity": "common", "size": "M", "weight": 8, "power": 0, "stats": { "hp": 15 }, "sprite": { "gen": "shoulder", "style": "crate" } },
+      { "id": "scrap_sh_vent", "name": "Heat Vent", "faction": "scrap", "rarity": "common", "size": "S", "weight": 3, "power": 0, "stats": { "energy": 8 }, "sprite": { "gen": "shoulder", "style": "vent" } }
+    ],
+    "back": [
+      { "id": "titan_back_radiator", "name": "Heat Radiator", "faction": "titan", "rarity": "common", "size": "M", "weight": 12, "power": 2, "stats": { "hp": 20, "armor": 2 }, "sprite": { "gen": "back", "style": "radiator" } },
+      { "id": "titan_back_ammo", "name": "Ammo Hopper", "faction": "titan", "rarity": "uncommon", "size": "L", "weight": 20, "power": 1, "stats": { "hp": 35, "armor": 3, "attack": 3 }, "sprite": { "gen": "back", "style": "pack" } },
+      { "id": "nova_back_wings", "name": "Photon Wings", "faction": "nova", "rarity": "epic", "size": "M", "weight": 6, "power": 8, "stats": { "move": 1, "evasion": 6 }, "sprite": { "gen": "back", "style": "wings" } },
+      { "id": "nova_back_dish", "name": "Targeting Dish", "faction": "nova", "rarity": "rare", "size": "S", "weight": 4, "power": 5, "stats": { "accuracy": 6, "range": 1 }, "sprite": { "gen": "back", "style": "dish" } },
+      { "id": "scrap_back_crate", "name": "Cargo Rack", "faction": "scrap", "rarity": "common", "size": "L", "weight": 14, "power": 0, "stats": { "hp": 30 }, "sprite": { "gen": "back", "style": "pack" } },
+      { "id": "scrap_back_pipes", "name": "Twin Exhausts", "faction": "scrap", "rarity": "uncommon", "size": "M", "weight": 9, "power": 0, "stats": { "energy": 25 }, "sprite": { "gen": "back", "style": "pipes" } }
+    ],
+    "core": [
+      { "id": "core_civilian", "name": "Civilian Core", "rarity": "common", "color": "#8fe3a3", "stats": { "energy": 60, "initiative": 5, "crit": 2 }, "powerOutput": 40, "powerFactor": 1.1, "note": "Cheap and reliable. Low power output.", "sprite": { "gen": "core" } },
+      { "id": "core_military", "name": "Military Core", "rarity": "uncommon", "color": "#ffd34d", "stats": { "energy": 90, "initiative": 8, "crit": 5 }, "powerOutput": 70, "powerFactor": 1.0, "note": "Solid all-round combat core.", "sprite": { "gen": "core" } },
+      { "id": "core_advanced", "name": "Advanced Core", "rarity": "rare", "color": "#4dc8ff", "stats": { "energy": 120, "initiative": 12, "crit": 8 }, "powerOutput": 100, "powerFactor": 0.9, "note": "High output and efficient wiring.", "sprite": { "gen": "core" } },
+      { "id": "core_experimental", "name": "Experimental Core", "rarity": "legendary", "color": "#ff4de0", "stats": { "energy": 160, "initiative": 15, "crit": 12 }, "powerOutput": 140, "powerFactor": 1.2, "note": "Overheats: loses 5 HP per turn after 3 attacks.", "sprite": { "gen": "core" } }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "ap": 2,
+  "energyRegen": 0.15,
+  "roundLimit": 14,
+  "grid": { "w": 12, "h": 12 },
+  "damage": { "scale": 3.0, "armorFactor": 1.2, "critMult": 1.5, "min": 1 },
+  "hit": { "min": 5, "max": 95, "distancePenalty": 2, "coverHalf": 20, "coverFull": 40, "overwatchPenalty": 10 },
+  "defend": { "armorMult": 1.5, "evasion": 20, "energy": 10 },
+  "barrel": { "hp": 1, "damage": 45, "radius": 1 },
+  "objectives": { "captureTurns": 3, "defenseRounds": 6, "assetHp": 220, "vipHp": 170, "vipMove": 3, "carrierMovePenalty": 1 },
+  "maxRange": 6,
+
+  "weapons": {
+    "gatling":     { "name": "Gatling",       "range": 3, "energy": 6,  "shots": 3, "dmgMult": 0.45, "fx": "bullet" },
+    "cannon":      { "name": "Cannon",        "rangeBonus": 1, "energy": 14, "shots": 1, "dmgMult": 1.0, "fx": "shell" },
+    "cannon_glow": { "name": "Plasma cannon", "energy": 12, "shots": 1, "dmgMult": 1.0, "pierce": 0.3, "fx": "plasma" },
+    "rifle":       { "name": "Rifle",         "energy": 4,  "shots": 1, "dmgMult": 1.0, "fx": "bullet" },
+    "laser":       { "name": "Laser",         "rangeBonus": 1, "energy": 5, "shots": 1, "dmgMult": 1.0, "pierce": 0.35, "fx": "beam" },
+    "blade":       { "name": "Photon blade",  "melee": true, "energy": 4, "shots": 1, "dmgMult": 1.0, "critBonus": 15, "fx": "melee" },
+    "saw":         { "name": "Buzzsaw",       "melee": true, "energy": 5, "shots": 1, "dmgMult": 1.0, "pierce": 0.25, "fx": "melee" },
+    "claw":        { "name": "Grapple claw",  "melee": true, "energy": 2, "shots": 1, "dmgMult": 1.0, "slow": true, "fx": "melee" },
+    "flamer":      { "name": "Flamer",        "range": 2, "energy": 7, "shots": 1, "dmgMult": 0.8, "burn": { "dmg": 8, "turns": 2 }, "fx": "flame" }
+  },
+
+  "abilities": {
+    "shoulder.missile": { "name": "Missile barrage", "kind": "missile", "energy": 16, "range": 5, "radius": 1, "damage": 14, "cooldown": 2, "desc": "Fire a missile at a tile. Hits everything within 1 tile, allies included." },
+    "shoulder.shield":  { "name": "Deflector",       "kind": "self", "energy": 10, "cooldown": 3, "effect": { "shield": 25, "turns": 2 }, "desc": "Absorbs 25 damage for 2 turns." },
+    "shoulder.sensor":  { "name": "Scan pulse",      "kind": "self", "energy": 8,  "cooldown": 2, "effect": { "aim": 25 }, "desc": "+25 accuracy on your next attack." },
+    "shoulder.energy":  { "name": "Flux burst",      "kind": "self", "energy": 0,  "cooldown": 3, "effect": { "gainEnergy": 30 }, "desc": "Restore 30 energy." },
+    "shoulder.vent":    { "name": "Vent heat",       "kind": "self", "energy": 0,  "cooldown": 2, "effect": { "gainEnergy": 15 }, "desc": "Restore 15 energy." },
+    "shoulder.crate":   { "name": "Ammo boost",      "kind": "self", "energy": 6,  "cooldown": 2, "effect": { "dmgMult": 1.35 }, "desc": "+35% damage on your next attack." },
+    "back.radiator":    { "name": "Coolant repair",  "kind": "self", "energy": 12, "cooldown": 3, "effect": { "heal": 0.15 }, "desc": "Repair 15% of max HP." },
+    "back.pack":        { "name": "Reinforce",       "kind": "self", "energy": 8,  "cooldown": 3, "effect": { "armor": 12, "turns": 2 }, "desc": "+12 armor for 2 turns." },
+    "back.wings":       { "name": "Boost jets",      "kind": "self", "energy": 10, "cooldown": 2, "effect": { "bonusMove": 3 }, "desc": "+3 movement this turn." },
+    "back.dish":        { "name": "Target lock",     "kind": "self", "energy": 8,  "cooldown": 2, "effect": { "aim": 30 }, "desc": "+30 accuracy on your next attack." },
+    "back.pipes":       { "name": "Overcharge",      "kind": "self", "energy": 0,  "cooldown": 3, "effect": { "gainEnergy": 25 }, "desc": "Restore 25 energy." }
+  },
+
+  "biomes": {
+    "spaceship": {
+      "sky": ["#05070d", "#0d1626"], "floorA": "#2b3441", "floorB": "#262e3a", "wall": "#4a5870", "coverHalf": "#8a7a45", "coverFull": "#3f6a58",
+      "barrel": "#d9822b", "ambient": "sparks", "asset": "Reactor core", "vip": "Engineer",
+      "hazards": [
+        { "id": "radiation", "label": "Radiation", "color": "#4dff7a", "damage": 12 },
+        { "id": "leak", "label": "Reactor leak", "color": "#b46cff", "energy": 15 }
+      ]
+    },
+    "maya": {
+      "sky": ["#1a1030", "#9a4a2a"], "floorA": "#4a5240", "floorB": "#434b3a", "wall": "#6b705d", "coverHalf": "#8c8a6c", "coverFull": "#5f7a4a",
+      "barrel": "#4fa38c", "ambient": "leaves", "asset": "Glyph shrine", "vip": "Archaeologist",
+      "hazards": [
+        { "id": "spikes", "label": "Spike pit", "color": "#d8d8c0", "damage": 14 },
+        { "id": "poison", "label": "Toxic spores", "color": "#8bd14a", "damage": 8 }
+      ]
+    },
+    "city": {
+      "sky": ["#0a0820", "#2a1248"], "floorA": "#2a2a3c", "floorB": "#25253a", "wall": "#3d3d60", "coverHalf": "#7a4a8a", "coverFull": "#2f4a7a",
+      "barrel": "#ff4a6a", "ambient": "rain", "asset": "Relay tower", "vip": "Courier",
+      "hazards": [
+        { "id": "arc", "label": "Power arc", "color": "#52e0ff", "damage": 14 },
+        { "id": "fire", "label": "Fire", "color": "#ff7a3a", "damage": 6, "burn": { "dmg": 6, "turns": 2 } }
+      ]
+    }
+  }
+}

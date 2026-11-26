@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "difficulty": { "min": 1, "max": 10 },
+
+  "types": {
+    "elimination": { "name": "Elimination", "rewardMult": 1.0,  "enemyMod": 0,   "nouns": ["Purge", "Sweep", "Reckoning", "Cull"],
+                     "objective": "Destroy all {n} hostile units in the {place}." },
+    "capture":     { "name": "Capture Point", "rewardMult": 1.05, "enemyMod": 0,   "nouns": ["Foothold", "Claim", "Anchor", "Standard"],
+                     "objective": "Capture the marked zone in the {place} and hold it for 4 turns against {n} hostiles." },
+    "recovery":    { "name": "Recovery", "rewardMult": 1.15, "enemyMod": -0.3, "nouns": ["Salvage", "Retrieval", "Lifeline", "Harvest"],
+                     "objective": "Recover the {item} from the {place} and extract. {n} hostiles guard the site." },
+    "defense":     { "name": "Defense", "rewardMult": 1.1,  "enemyMod": 0.8, "nouns": ["Bulwark", "Vigil", "Stand", "Watch"],
+                     "objective": "Protect the {asset} for 6 turns against {n} attackers." },
+    "escort":      { "name": "Escort", "rewardMult": 1.2,  "enemyMod": 0.2, "nouns": ["Convoy", "Passage", "Escort", "Crossing"],
+                     "objective": "Escort the {vip} across the {place} to the extraction point. {n} hostiles will intercept." },
+    "boss":        { "name": "Boss Battle", "rewardMult": 1.8,  "enemyMod": 0,   "nouns": ["Downfall", "Hunt", "Reckoning", "Overthrow"],
+                     "objective": "Destroy the {boss} and its {adds} escorts in the {place}." }
+  },
+
+  "biomes": {
+    "spaceship": { "name": "Spaceship", "adjectives": ["Hull", "Void", "Ion", "Airlock", "Cryo"],
+                   "places": ["derelict cruiser", "docking ring", "engine deck", "cargo hold"],
+                   "items": ["encrypted data core", "reactor fuel rod", "navigation module"],
+                   "assets": ["reactor core", "comm array", "airlock gate"],
+                   "vips": ["wounded engineer", "evacuation shuttle", "science team"] },
+    "maya":      { "name": "Ancient Maya Ruins", "adjectives": ["Jade", "Obsidian", "Serpent", "Sun", "Ceiba"],
+                   "places": ["temple plaza", "jungle causeway", "stepped pyramid", "sunken sanctuary"],
+                   "items": ["sun-glyph relic", "jade power idol", "calendar stone shard"],
+                   "assets": ["glyph shrine", "excavation rig", "ancestral gate"],
+                   "vips": ["field archaeologist", "survey drone", "relic carrier"] },
+    "city":      { "name": "Futuristic City", "adjectives": ["Neon", "Chrome", "Grid", "Static", "Skyline"],
+                   "places": ["transit district", "rooftop sector", "market arcade", "freight yard"],
+                   "items": ["prototype power cell", "corporate ledger core", "AI seed chip"],
+                   "assets": ["relay tower", "substation", "data exchange"],
+                   "vips": ["defecting executive", "armored courier", "medical convoy"] }
+  },
+
+  "bossTitles": { "titan": "Siege Titan", "nova": "Nova Phantom", "scrap": "Scrap King" },
+
+  "enemyCount": { "base": 1.5, "perDifficulty": 0.42, "jitter": 0.6, "min": 2, "max": 8, "bossAddsRatio": 0.5, "bossAddsMax": 4 },
+
+  "enemy": {
+    "targetPower": { "base": 30, "perDifficulty": 10, "jitter": 0.15, "bossMultiplier": 1.6 },
+    "candidates": 14,
+    "bossCandidates": 36,
+    "sameFactionChassis": 0.85,
+    "foreignPartChance": { "base": 0.06, "perDifficulty": 0.02 },
+    "shoulderChance": { "base": 0.1, "perDifficulty": 0.07, "max": 0.8 },
+    "backChance": { "base": 0.15, "perDifficulty": 0.06, "max": 0.75 },
+    "dualWeaponChance": 0.5,
+    "rarityBaseWeight": { "common": 60, "uncommon": 28, "rare": 9, "epic": 2.5, "legendary": 0.5 },
+    "rarityDifficultyBoost": 0.25,
+    "rarityMinDifficulty": { "common": 1, "uncommon": 1, "rare": 3, "epic": 6, "legendary": 9 },
+    "bossRarityBonus": 2,
+    "cores": [
+      { "id": "core_civilian",     "minDifficulty": 1, "maxDifficulty": 4,  "weight": 3 },
+      { "id": "core_military",     "minDifficulty": 2, "maxDifficulty": 8,  "weight": 3 },
+      { "id": "core_advanced",     "minDifficulty": 5, "maxDifficulty": 10, "weight": 3 },
+      { "id": "core_experimental", "minDifficulty": 9, "maxDifficulty": 10, "weight": 1, "bossOnly": true }
+    ],
+    "callsigns": {
+      "titan": ["Anvil", "Bastion", "Rampart", "Juggernaut", "Monolith", "Bulwark", "Granite"],
+      "nova":  ["Vector", "Photon", "Ion", "Specter", "Arc", "Zephyr", "Halo"],
+      "scrap": ["Rustjaw", "Gutter", "Cobble", "Sparks", "Clank", "Tinker", "Welder"]
+    }
+  },
+
+  "rewards": {
+    "credits": { "base": 150, "perDifficulty": 120, "jitter": 0.08, "estimateSpread": 0.1 },
+    "materials": [
+      { "id": "scrap",    "minDifficulty": 1, "base": [4, 8],  "perDifficulty": [2, 4] },
+      { "id": "alloy",    "minDifficulty": 3, "base": [0, 2],  "perDifficulty": [0.5, 1.2] },
+      { "id": "circuits", "minDifficulty": 4, "base": [0, 1],  "perDifficulty": [0.4, 0.9] },
+      { "id": "crystal",  "minDifficulty": 7, "base": [0, 1],  "perDifficulty": [0.2, 0.5] }
+    ]
+  },
+
+  "loot": {
+    "partChance":     { "base": 18, "perDifficulty": 3.5, "max": 75 },
+    "coreChance":     { "base": 2,  "perDifficulty": 1.2, "bossBonus": 12, "max": 40 },
+    "materialChance": { "base": 55, "perDifficulty": 2,   "max": 90 },
+    "rarityBaseWeight": { "common": 60, "uncommon": 28, "rare": 9, "epic": 2.5, "legendary": 0.5 },
+    "rarityDifficultyBoost": 0.18,
+    "bossGuaranteedMinRarity": "rare"
+  }
+}
