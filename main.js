@@ -5,23 +5,10 @@ import { GameState, SQUAD_SIZE } from './GameState.js';
 import { MissionGenerator, loadMissionConfig } from './MissionGenerator.js';
 import { CommandCenter } from './CommandCenter.js';
 import { CombatScene } from './CombatScene.js';
+import { AnalysisPanel } from './AnalysisPanel.js';
 
 const $ = (sel) => document.querySelector(sel);
 
-const STAT_DEFS = [
-  { key: 'hp',       label: 'HP',       max: 420 },
-  { key: 'armor',    label: 'Armor',    max: 60 },
-  { key: 'energy',   label: 'Energy',   max: 220 },
-  { key: 'movement', label: 'Movement', max: 8 },
-  { key: 'accuracy', label: 'Accuracy', max: 100 }
-];
-const EXTRA_DEFS = [
-  { key: 'attack',     label: 'Attack' },
-  { key: 'evasion',    label: 'Evasion' },
-  { key: 'range',      label: 'Range' },
-  { key: 'initiative', label: 'Initiative' },
-  { key: 'crit',       label: 'Crit %' }
-];
 const STAT_SHORT = { hp: 'HP', armor: 'ARM', energy: 'EN', move: 'MOV', accuracy: 'ACC', evasion: 'EVA', range: 'RNG', initiative: 'INI', crit: 'CRT', attack: 'ATK' };
 
 const state = {
@@ -72,6 +59,7 @@ async function boot() {
 
   window.hangarWars = state;   // handy for debugging in the browser console
   state.renderer = new RobotRenderer($('#scene'), state.catalog);
+  state.analysis = new AnalysisPanel(document.querySelector('aside.stats'), state.catalog);
   state.game = GameState.load(state.catalog) || GameState.createNew(state.catalog, state.factionId);
   state.command = new CommandCenter({
     root: $('#commandScreen'), catalog: state.catalog, renderer: state.renderer,
@@ -104,6 +92,7 @@ function loop(ms) {
     requestAnimationFrame(loop);
     return;
   }
+  state.analysis.tick(ms / 1000);
   const view = state.preview || state.robot;
   const analysis = view.computeStats();
   state.renderer.render(view, ms / 1000, {
@@ -268,64 +257,10 @@ function renderParts() {
   }
 }
 
-function statRow(def, cur, prev) {
-  const v = cur[def.key];
-  const d = prev ? prev[def.key] - v : 0;
-  const pct = (n) => Math.max(0, Math.min(100, (n / def.max) * 100));
-  const bar = h('div', { class: 'bar' }, h('i', { style: `width:${pct(v)}%` }));
-  if (d) {
-    const lo = Math.min(v, prev[def.key]);
-    bar.append(h('b', { class: d > 0 ? 'up' : 'down', style: `left:${pct(lo)}%;width:${Math.abs(pct(prev[def.key]) - pct(v))}%` }));
-  }
-  return h('div', { class: 'stat-row' },
-    h('div', { class: 'top' },
-      h('span', { class: 'lbl', text: def.label }),
-      h('span', {}, h('span', { class: 'val', text: String(v) }),
-        d ? h('span', { class: 'delta ' + (d > 0 ? 'up' : 'down'), text: `${d > 0 ? '+' : ''}${d}` }) : null)),
-    bar);
-}
-
 function renderStats() {
   const now = state.robot.computeStats();
-  const prev = state.preview ? state.preview.computeStats() : null;
-  const view = prev || now;
-
-  $('#statMain').replaceChildren(...STAT_DEFS.map((d) => statRow(d, now.stats, prev && prev.stats)));
-  $('#statExtra').replaceChildren(...EXTRA_DEFS.map((d) => {
-    const dv = prev ? prev.stats[d.key] - now.stats[d.key] : 0;
-    return h('div', { class: 'mini' },
-      h('span', { class: 'l', text: d.label }),
-      h('span', { class: 'v', text: String(now.stats[d.key]) }),
-      h('span', { class: 'delta ' + (dv > 0 ? 'up' : 'down'), text: dv ? `${dv > 0 ? '+' : ''}${dv}` : '' }));
-  }));
-
-  // weight and power meters (show the preview values while hovering)
-  const m = view.meta;
-  const meter = (label, used, cap, text) => {
-    const over = used > cap;
-    const pct = cap ? Math.min(100, (used / cap) * 100) : 100;
-    return h('div', { class: 'meter' + (over ? ' over' : '') },
-      h('div', { class: 'top' }, h('span', { text: label }), h('span', { text })),
-      h('div', { class: 'bar', style: `--bc:${over ? 'var(--bad)' : 'var(--accent)'}` }, h('i', { style: `width:${pct}%` })));
-  };
-  $('#meters').replaceChildren(
-    meter('Weight', m.weight, m.weightCap, `${m.weight} / ${m.weightCap}`),
-    meter('Power draw', m.powerUsed, m.powerOutput, `${m.powerUsed} / ${m.powerOutput}`));
-
-  // faction mix
-  const mix = h('div', { class: 'mix' });
-  const legend = h('div', { class: 'mix-legend' });
-  for (const [fid, share] of Object.entries(now.meta.shares)) {
-    mix.append(h('span', { style: `width:${share * 100}%;background:${factionColor(fid)}` }));
-    legend.append(h('span', {}, h('i', { style: `background:${factionColor(fid)}` }), `${state.catalog.factions[fid].name.split(' ')[0]} ${Math.round(share * 100)}%`));
-  }
-  $('#synergy').replaceChildren(mix, legend);
-
-  // status
-  const issues = now.meta.issues;
-  $('#issues').replaceChildren(...(issues.length
-    ? issues.map((i) => h('li', { class: i.level, text: i.text }))
-    : [h('li', { class: 'none', text: 'No issues. Ready to deploy.' })]));
+  // Robot Analysis Panel: radar, role affinity, engineering instruments, build checks (hover preview + pinned reference inside)
+  state.analysis.update({ robot: state.robot, preview: state.preview });
 
   const badge = $('#statusBadge');
   badge.className = 'badge ' + (!now.meta.functional ? 'bad' : !now.meta.deployable ? 'bad' : now.meta.overweight ? 'warn' : 'ok');

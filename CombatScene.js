@@ -6,6 +6,7 @@ import { PhysicsFX } from './PhysicsFX.js';
 import { rollRewards, applyRewards } from './Rewards.js';
 import { key, manh } from './Grid.js';
 import { icon, partIcon } from './CombatIcons.js';
+import { ArmorGauge, ReactorGauge, drawOverhead, hpState } from './StatusGauges.js';
 
 const CW = 640, CH = 430, TW = 48, TH = 24, OX = 320, OY = 70;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -76,16 +77,24 @@ export class CombatScene {
       card: h('div', { class: 'deck-panel cb-card' }),
       cmds: h('div', { class: 'cmds' }),
       loadout: h('div', { class: 'deck-panel cb-loadout' }),
-      flyout: h('div', { class: 'cb-flyout', hidden: '' }),
       log: h('ul', { class: 'cb-log' }),
       overlay: h('div', { class: 'cb-overlay', hidden: '' })
     };
+    this.flash = 0;
+    this.hpCanvas = h('canvas', { width: 480, height: 34, class: 'g-hp', 'aria-hidden': 'true' });
+    this.enCanvas = h('canvas', { width: 480, height: 40, class: 'g-en', 'aria-hidden': 'true' });
+    this.hpGauge = new ArmorGauge(this.hpCanvas); this.enGauge = new ReactorGauge(this.enCanvas);
+    this.el.hpTxt = h('b'); this.el.hpState = h('span', { class: 'gs' }); this.el.enTxt = h('b'); this.el.enState = h('span', { class: 'gs' });
+    this.el.enBlock = h('div', { class: 'gblock en' }, h('div', { class: 'gl' }, h('span', { class: 'gn', text: 'Reactor' }), this.el.enState, this.el.enTxt), this.enCanvas);
+    this.el.gauges = h('div', { class: 'cu-gauges' },
+      h('div', { class: 'gblock hp' }, h('div', { class: 'gl' }, h('span', { class: 'gn', text: 'Armor integrity' }), this.el.hpState, this.el.hpTxt), this.hpCanvas), this.el.enBlock);
     this.el.logwrap = h('div', { class: 'cb-logwrap' }, h('div', { class: 'cb-log-title', text: 'Battle log' }), this.el.log);
     this.ctx = this.el.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     this.el.canvas.addEventListener('mousemove', (e) => this.onMove(e));
     this.el.canvas.addEventListener('mouseleave', () => { this.hover = null; this.el.tip.hidden = true; });
     this.el.canvas.addEventListener('click', (e) => this.onClick(e));
+    this.el.canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); if (this.myTurn && this.mode !== 'move') { this.flyout = null; this.setMode('move'); } });
     window.addEventListener('keydown', (e) => this.onKey(e));
 
     const tbtn = (ic, label, title, fn, cls = '') => h('button', { type: 'button', class: `tbtn ${cls}`, title, 'aria-label': title, onclick: fn }, icon(ic), label ? h('span', { text: label }) : null);
@@ -99,7 +108,7 @@ export class CombatScene {
           h('div', { class: 'cb-top-right' }, this.el.round,
             tbtn('help', '', 'How to play', () => this.showHelp(true)), this.el.logBtn,
             tbtn('retreat', 'Retreat', 'Abandon the mission', () => this.retreat(), 'danger'))),
-        h('div', { class: 'cb-stage' }, this.el.canvas, this.el.tip, this.el.flyout, this.el.logwrap),
+        h('div', { class: 'cb-stage' }, this.el.canvas, this.el.tip, this.el.logwrap),
         this.el.hint,
         h('div', { class: 'cb-deck' }, this.el.card, h('div', { class: 'deck-panel cb-cmdpanel' }, this.el.cmds), this.el.loadout)),
       this.el.overlay);
@@ -268,7 +277,7 @@ export class CombatScene {
 
   refreshUI() {
     if (!this.engine) return;
-    this.renderTop(); this.renderCard(); this.renderLoadout(); this.renderCommands(); this.renderFlyout(); this.renderHint();
+    this.renderTop(); this.renderCard(); this.renderLoadout(); this.renderCommands(); this.renderHint();
   }
 
   portrait(u, size = 40) {
@@ -299,7 +308,7 @@ export class CombatScene {
     order.forEach((u, i) => {
       items.push(h('li', { class: `tl ${u.team}${i === 0 ? ' now' : ''}`, title: `${u.name}  HP ${u.vis.hp}/${u.maxHp}` },
         this.portrait(u, i === 0 ? 52 : 38),
-        h('div', { class: 'tl-hp' }, h('i', { style: `width:${Math.max(0, (u.vis.hp / u.maxHp) * 100)}%` })),
+        h('div', { class: `tl-hp s-${hpState(u.vis.hp / u.maxHp)}` }, h('i', { style: `width:${Math.max(0, (u.vis.hp / u.maxHp) * 100)}%` })),
         i === 0 ? h('span', { class: 'tl-name', text: u.name }) : null));
       if (i === 0 && order.length > 1) items.push(h('li', { class: 'tl-sep', 'aria-hidden': 'true' }));
     });
@@ -319,6 +328,7 @@ export class CombatScene {
     if (f.burn) chips.push('Burning'); if (e.obj.carrier === u.id) chips.push('Carrying item');
     const stat = (l, v) => h('span', { class: 'sp' }, h('small', { text: l }), String(v));
     const robot = u.kind === 'robot';
+    this.el.enBlock.hidden = !u.maxEnergy;
     this.el.card.className = `deck-panel cb-card ${u.team}`;
     this.el.card.replaceChildren(
       h('div', { class: 'cu-head' },
@@ -327,32 +337,56 @@ export class CombatScene {
           h('div', { class: 'cu-name' }, h('i', { class: 'dot', style: `--c:${this.factionColor(u.faction)}` }), u.name,
             u.boss ? h('span', { class: 'chip bad', text: 'Boss' }) : null, inspecting ? h('span', { class: 'chip', text: 'Inspecting' }) : null),
           h('div', { class: 'cu-sub', text: robot ? `${fname} \u00B7 ${core ? core.name : 'No core'}` : fname }))),
-      this.meter('HP', u.vis.hp, u.maxHp, 'hp'),
-      u.maxEnergy ? this.meter('EN', u.vis.energy, u.maxEnergy, 'en') : null,
+      this.el.gauges,
       robot ? h('div', { class: 'cu-stats' },
         acting ? h('span', { class: 'ap', title: 'Actions left this turn' }, ...Array.from({ length: this.cfg.ap }, (_, i) => h('i', { class: i < u.ap ? 'on' : '' }))) : null,
         stat('MOV', acting ? u.moveLeft : u.move), stat('ARM', Math.round(e.armorOf(u))), stat('EVA', e.evasionOf(u)), stat('ACC', u.accuracy), stat('CRIT', `${u.crit}%`)) : null,
       chips.length ? h('div', { class: 'chips' }, ...chips.map((c) => h('span', { class: 'chip warn', text: c }))) : null);
   }
 
+  // The Loadout panel doubles as the weapon / skill picker. It lives in the deck, so it never covers the battlefield.
   renderLoadout() {
     const u = this.shown, box = this.el.loadout;
     if (!u || !u.robot) { box.replaceChildren(h('h3', { text: 'Loadout' }), h('p', { class: 'hint', text: u ? 'No equipment.' : '' })); return; }
     const e = this.engine, r = u.robot;
+    const live = u === this.cur && this.myTurn;                       // only the acting player robot can pick actions
+    const pickW = live && (this.flyout === 'attack' || this.mode === 'weapon');
+    const pickS = live && (this.flyout === 'skills' || this.mode === 'ability');
     const rows = [['armL', 'Left arm', 'weapon'], ['armR', 'Right arm', 'weapon'], ['shoulderL', 'Left shoulder', 'part'], ['shoulderR', 'Right shoulder', 'part'], ['back', 'Back module', 'part'], ['core', 'Core', 'part']];
     const cells = rows.map(([slot, label, kind]) => {
       const part = r.part(slot);
       if (!part) return h('div', { class: 'lo empty' }, h('div', { class: 'lo-ico' }), h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: 'Empty' })));
-      let sub = '';
-      if (kind === 'weapon') { const w = u.weapons.find((z) => z.slot === slot); sub = w ? `${w.def.name} \u00B7 rng ${e.weaponRange(u, w)} \u00B7 ${w.def.energy} EN` : ''; }
-      else if (slot === 'core') sub = `Energy ${part.stats.energy} \u00B7 Power ${part.powerOutput}`;
-      else { const a = u.abilities.find((z) => z.slot === slot); sub = a ? a.name : 'Passive bonus'; }
-      return h('div', { class: 'lo', title: part.name },
-        h('div', { class: 'lo-ico' }, partIcon(this.renderer, part, slot === 'core' ? 'part' : kind, 36)),
-        h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: part.name }), h('em', { text: sub })));
+      const wi = u.weapons.findIndex((z) => z.slot === slot), ai = u.abilities.findIndex((z) => z.slot === slot);
+      let sub = '', act = null, dis = false, sel = false, key = null, title = part.name, ab = false, pick = false;
+      if (wi >= 0) {
+        const w = u.weapons[wi];
+        const power = Math.round((w.attack + u.bonusAtk) * w.def.dmgMult * u.fx.dmgMult * e.cfg.damage.scale);
+        sub = `PWR ${power}${w.def.shots > 1 ? `\u00D7${w.def.shots}` : ''} \u00B7 RNG ${e.weaponRange(u, w)} \u00B7 EN ${w.def.energy}`;
+        key = String(wi + 1); sel = this.mode === 'weapon' && this.modeIndex === wi; pick = pickW;
+        dis = u.ap < 1 || u.energy < w.def.energy; title = dis ? (u.ap < 1 ? 'No actions left' : `Needs ${w.def.energy} energy`) : `${w.name}: click to aim`;
+        act = () => { if (sel) { this.flyout = null; this.setMode('move'); } else { this.flyout = 'attack'; this.setMode('weapon', wi); } };
+      } else if (ai >= 0) {
+        const a = u.abilities[ai]; ab = true;
+        sub = a.cd > 0 ? `Ready in ${a.cd} turn${a.cd > 1 ? 's' : ''}` : `${a.name} \u00B7 EN ${a.def.energy}`;
+        key = String(u.weapons.length + ai + 1); sel = this.mode === 'ability' && this.modeIndex === ai; pick = pickS;
+        dis = u.ap < 1 || a.cd > 0 || u.energy < a.def.energy; title = dis ? (a.cd > 0 ? `Ready in ${a.cd} turns` : u.ap < 1 ? 'No actions left' : `Needs ${a.def.energy} energy`) : a.def.desc;
+        act = () => { if (a.def.kind === 'missile') { if (sel) { this.flyout = null; this.setMode('move'); } else { this.flyout = 'skills'; this.setMode('ability', ai); } } else this.doAbility(ai); };
+      } else if (slot === 'core') sub = `Energy ${part.stats.energy} \u00B7 Power ${part.powerOutput}`;
+      else sub = 'Passive bonus';
+      const inner = [h('div', { class: 'lo-ico' }, partIcon(this.renderer, part, slot === 'core' ? 'part' : kind, 36)),
+        h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: part.name }), h('em', { text: sub })), key && live ? h('kbd', { text: key }) : null];
+      const cls = `lo${act && live ? ' act' : ''}${ab ? ' ab' : ''}${sel ? ' sel' : ''}${pick && !dis ? ' pick' : ''}`;
+      if (!(act && live)) return h('div', { class: cls, title }, ...inner);
+      const b = h('button', { type: 'button', class: cls, title, onclick: act }, ...inner);
+      if (dis) b.disabled = true;
+      return b;
     });
-    const nm = (s) => (r.part(s) ? r.part(s).name : '-');
-    box.replaceChildren(h('h3', { text: 'Equipped loadout' }), h('div', { class: 'lo-grid' }, ...cells),
+    const nm = (z) => (r.part(z) ? r.part(z).name : '-');
+    const heading = pickW ? 'Choose a weapon' : pickS ? 'Choose a skill' : 'Equipped loadout';
+    box.className = 'deck-panel cb-loadout' + (pickW || pickS ? ' picking' : '');
+    box.replaceChildren(h('h3', { text: heading }),
+      live && !pickW && !pickS ? h('p', { class: 'lo-hint', text: 'Click a weapon or skill to use it' }) : null,
+      h('div', { class: 'lo-grid' }, ...cells),
       h('div', { class: 'lo-foot', text: `${nm('chassis')} \u00B7 ${nm('head')} \u00B7 ${nm('legs')}` }));
   }
 
@@ -406,49 +440,15 @@ export class CombatScene {
     this.doEnd();
   }
 
-  renderFlyout() {
-    const f = this.el.flyout, u = this.cur, e = this.engine;
-    if (!this.myTurn || !this.flyout) { f.hidden = true; f.replaceChildren(); return; }
-    f.hidden = false;
-    const sp = (l, v) => h('span', { class: 'sp' }, h('small', { text: l }), String(v));
-    let cards = [], title = '';
-    if (this.flyout === 'attack') {
-      title = 'Choose a weapon, then click a red-ringed enemy';
-      cards = u.weapons.map((w, i) => {
-        const power = Math.round((w.attack + u.bonusAtk) * w.def.dmgMult * u.fx.dmgMult * e.cfg.damage.scale);
-        const short = u.energy < w.def.energy;
-        const b = h('button', { type: 'button', class: 'fcard' + (this.mode === 'weapon' && this.modeIndex === i ? ' on' : ''), title: short ? `Needs ${w.def.energy} energy` : w.name, onclick: () => this.setMode('weapon', i) },
-          partIcon(this.renderer, w.part, 'weapon', 40),
-          h('div', { class: 'fc-main' }, h('b', { text: w.name }), h('div', { class: 'fc-stats' }, sp('PWR', w.def.shots > 1 ? `${power}\u00D7${w.def.shots}` : power), sp('RNG', e.weaponRange(u, w)), sp('EN', w.def.energy))),
-          h('kbd', { text: String(i + 1) }));
-        if (short) b.disabled = true;
-        return b;
-      });
-    } else {
-      title = u.abilities.length ? 'Choose a skill' : 'No skill modules equipped';
-      cards = u.abilities.map((a, i) => {
-        const dis = a.cd > 0 || u.energy < a.def.energy;
-        const b = h('button', { type: 'button', class: 'fcard ab' + (this.mode === 'ability' && this.modeIndex === i ? ' on' : ''), title: a.def.desc,
-          onclick: () => (a.def.kind === 'missile' ? this.setMode('ability', i) : this.doAbility(i)) },
-          partIcon(this.renderer, a.part, 'part', 40),
-          h('div', { class: 'fc-main' }, h('b', { text: a.name }), h('div', { class: 'fc-desc', text: a.cd > 0 ? `Ready in ${a.cd} turn${a.cd > 1 ? 's' : ''}` : a.def.desc }), h('div', { class: 'fc-stats' }, sp('EN', a.def.energy), sp('CD', a.def.cooldown))),
-          h('kbd', { text: String(u.weapons.length + i + 1) }));
-        if (dis) b.disabled = true;
-        return b;
-      });
-    }
-    f.replaceChildren(h('div', { class: 'fly-title', text: title }), h('div', { class: 'fly-cards' }, ...cards));
-  }
-
   renderHint() {
     const e = this.engine, cur = this.cur;
     let text = '', ic = 'info';
     if (e.result) text = e.result.win ? 'Mission complete.' : 'Mission failed.';
     else if (this.busy) text = cur && !e.isPlayerControlled(cur) ? `Enemy turn: ${cur.name}...` : 'Resolving...';
     else if (this.confirmEnd) text = 'You still have actions or movement left. Press End turn again to confirm.';
-    else if (this.mode === 'weapon') text = 'Click an enemy with a red ring to fire. The number above each target is your hit chance. Esc cancels.';
-    else if (this.mode === 'ability') text = 'Click a target tile inside the orange area. Esc cancels.';
-    else if (this.flyout === 'skills') text = 'Pick a skill from the panel on the battlefield, or press Esc.';
+    else if (this.mode === 'weapon') text = 'Click an enemy with a red ring to fire. The number above each target is your hit chance. Change weapon in the Loadout panel or with 1 and 2. Right-click or Esc cancels.';
+    else if (this.mode === 'ability') text = 'Click a target tile inside the orange area. Right-click or Esc cancels.';
+    else if (this.flyout === 'skills') text = 'Pick a skill in the Loadout panel below (or press its number). Esc cancels.';
     else text = `${cur.name}'s turn. Click a blue tile to move, or use Attack, Skills, Defend and Overwatch below.${cur.ap === 0 ? ' No actions left: End turn.' : ''}`;
     this.el.hint.replaceChildren(icon(ic), h('span', { text }));
     this.el.hint.className = 'cb-hint' + (this.myTurn ? ' mine' : '');
@@ -603,10 +603,46 @@ export class CombatScene {
       }
       if (v.flash > 0) v.flash = Math.max(0, v.flash - dt * 4);
     }
+    this.trackVisuals(now);
+    this.updateGauges(t, dt);
+    this.flash = Math.max(0, this.flash - dt * 3.5);
     this.fx.update(dt);
     this.fx.ambient(this.engine.biome.ambient, dt);
     this.shake *= 0.88; if (this.shake < 0.2) this.shake = 0;
     this.draw(t, now);
+  }
+
+  // Reads visual state only. Drives the HUD gauges for whichever unit the card is showing.
+  updateGauges(t, dt) {
+    const u = this.shown;
+    if (!u || !u.vis) return;
+    const v = u.vis, f = v.hp / Math.max(1, u.maxHp), st = hpState(f);
+    this.hpGauge.set(v.hp, u.maxHp, u.id); this.hpGauge.draw(t, dt);
+    const hpTxt = `${v.hp} / ${u.maxHp}`;
+    if (this._hpTxt !== hpTxt) { this._hpTxt = hpTxt; this.el.hpTxt.textContent = hpTxt; }
+    if (this._hpSt !== st) { this._hpSt = st; this.el.hpState.textContent = st === 'nominal' ? 'Nominal' : st === 'damaged' ? 'Damaged' : 'Critical'; this.el.hpState.className = `gs ${st}`; }
+    if (u.maxEnergy) {
+      this.enGauge.set(v.energy, u.maxEnergy, u.id); this.enGauge.draw(t, dt);
+      const enTxt = `${v.energy} / ${u.maxEnergy}`;
+      if (this._enTxt !== enTxt) { this._enTxt = enTxt; this.el.enTxt.textContent = enTxt; }
+      const es = v.energy / u.maxEnergy < 0.2 ? 'low' : 'ok';
+      if (this._enSt !== es) { this._enSt = es; this.el.enState.textContent = es === 'low' ? 'Low power' : 'Online'; this.el.enState.className = `gs en-${es}`; }
+    }
+  }
+
+  // Watches visual HP / energy for changes and asks Matter.js for effects. Gameplay is never touched.
+  trackVisuals(now) {
+    for (const u of this.engine.units) {
+      const v = u.vis; if (!v || v.gone) continue;
+      if (v._hp === undefined) { v._hp = v.hp; v._en = v.energy; }
+      if (v.hp < v._hp) { v.hpFrom = v._hp; v.hpLossAt = now; }
+      if (u.maxEnergy && v.energy - v._en >= 5) { v.pulseAt = now; const c = this.chest(u); this.fx.energyPulse(c.x, c.y); }
+      v._hp = v.hp; v._en = v.energy;
+      if (u.kind === 'robot' && u.alive && v.hp > 0 && v.hp / u.maxHp < 0.3 && now > (v.nextWarn || 0)) {
+        v.nextWarn = now + 420 + Math.random() * 520;
+        const c = this.chest(u); this.fx.lowHp(c.x, c.y - 4);
+      }
+    }
   }
 
   draw(t, now) {
@@ -681,6 +717,7 @@ export class CombatScene {
         ctx.font = 'bold 22px Bahnschrift, "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(this.banner.text, CW / 2, CH / 2 - 30); ctx.globalAlpha = 1;
       } else this.banner = null;
     }
+    if (this.flash > 0) { ctx.globalAlpha = this.flash * 0.28; ctx.fillStyle = '#fff3c0'; ctx.fillRect(0, 0, CW, CH); ctx.globalAlpha = 1; }
     ctx.restore();
   }
 
@@ -714,13 +751,12 @@ export class CombatScene {
       draw();
       if (v.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = v.flash * 0.7; draw(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     } else this.drawProp(u, x, y, t);
-    // HP bar and status markers
-    const w = 26, hx = x - 13, hy = y - (u.kind === 'robot' ? 54 : 36);
-    R(ctx, hx - 1, hy - 1, w + 2, 5, '#000'); R(ctx, hx, hy, w, 3, '#2a1010');
-    R(ctx, hx, hy, Math.max(0, Math.round((w * v.hp) / u.maxHp)), 3, u.team === 'enemy' ? '#ff5d5d' : u.team === 'player' ? '#5fd07a' : '#e0a92f');
+    // armor plates + capacitor cells (see StatusGauges.js), then status markers
+    const w = 31, hx = x - 15, hy = y - (u.kind === 'robot' ? 56 : 38);
+    if (u.kind !== 'barrel') drawOverhead(ctx, x, hy, u, v, performance.now());
     let mx = hx;
-    for (const [on, col] of [[u.fx.defend, '#4aa8ff'], [u.fx.overwatch, '#ffb64a'], [u.fx.burn, '#ff6a2a'], [u.fx.shield > 0, '#9fe3ff'], [u.fx.aim > 0, '#ffd34d']]) if (on) { R(ctx, mx, hy - 5, 4, 3, col); mx += 5; }
-    if (u.boss) R(ctx, hx + w - 4, hy - 5, 4, 3, '#ff3b3b');
+    for (const [on, col] of [[u.fx.defend, '#4aa8ff'], [u.fx.overwatch, '#ffb64a'], [u.fx.burn, '#ff6a2a'], [u.fx.shield > 0, '#9fe3ff'], [u.fx.aim > 0, '#ffd34d']]) if (on) { R(ctx, mx, hy - 6, 4, 3, col); mx += 5; }
+    if (u.boss) R(ctx, hx + w - 4, hy - 6, 4, 3, '#ff3b3b');
     if (this.engine.obj.carrier === u.id) R(ctx, x - 3, y - 62, 6, 6, '#ffd34d');
   }
 
@@ -778,6 +814,8 @@ export class CombatScene {
       if (shot.absorbed) this.float(pt.x, pt.y - 18, 'Shield', '#9fe3ff', 9);
       this.float(pt.x + 4, pt.y - 10, shot.dmg > 0 ? `${shot.dmg}${shot.crit ? '!' : ''}` : '0', shot.crit ? '#ffd34d' : '#ffffff', shot.crit ? 14 : 11);
       this.shake = Math.max(this.shake, shot.crit ? 5 : 2.5);
+      this.fx.impact(pt.x, pt.y, dir, shot.crit ? '#ffd34d' : '#ffb347', pt.y + 18, !!shot.crit);
+      if (shot.crit) { this.fx.crit(pt.x, pt.y, pt.y + 18); this.flash = 1; this.float(pt.x, pt.y - 30, 'CRITICAL', '#ffd34d', 10); }
     } else {
       this.float(pt.x, pt.y - 10, 'Miss', '#aab4c0', 9);
       this.fx.spark(pt.x + 10 * dir, pt.y + 8, dir, -1.5, { color: '#aab4c0', life: 0.3 });

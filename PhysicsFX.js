@@ -127,6 +127,41 @@ export class PhysicsFX {
     });
   }
 
+  // ---------- HUD feedback (visual only, never affects gameplay) ----------
+  // Metal shards and a small shock ring where a shot lands.
+  impact(x, y, dir, color, floorY, heavy = false) {
+    if (!this.enabled) return;
+    this.flashes.push({ x, y, age: 0, life: 0.18, r: heavy ? 18 : 11, color, kind: 'ring' });
+    const n = heavy ? 7 : 4;
+    for (let i = 0; i < n; i++) this.debris(x, y, rnd(1.5, 3), rnd(1, 2.5), floorY, i % 2 ? '#8a93a3' : color, dir * rnd(0.5, 3) + rnd(-1, 1), rnd(-4, -1), null, 1.4);
+  }
+
+  // Critical hit: double shock ring, white flash disc and a fast golden spark burst.
+  crit(x, y, floorY) {
+    if (!this.enabled) return;
+    this.flashes.push({ x, y, age: 0, life: 0.38, r: 36, color: '#ffd34d', kind: 'ring' });
+    this.flashes.push({ x, y, age: 0, life: 0.26, r: 22, color: '#ffffff', kind: 'ring' });
+    this.flashes.push({ x, y, age: 0, life: 0.12, r: 12, color: '#fff6c8', kind: 'disc' });
+    for (let i = 0; i < 22; i++) this.spark(x, y, rnd(-6.5, 6.5), rnd(-7.5, -1), { color: i % 2 ? '#ffd34d' : '#ffffff', life: rnd(0.4, 0.95), floorY, size: 2 });
+  }
+
+  // Low HP: a damaged robot trickles dark smoke and the odd electrical spark.
+  lowHp(x, y) {
+    if (!this.enabled) return;
+    this.smoke(x, y, { n: 1, size: 2, color: '55,50,50' });
+    if (Math.random() < 0.6) this.spark(x + rnd(-6, 6), y, rnd(-0.6, 0.6), rnd(-3, -1.2), { color: Math.random() < 0.5 ? '#ff6a2a' : '#ffd36b', life: rnd(0.3, 0.6) });
+  }
+
+  // Energy gain: a cyan ripple and sparks that rise away from the reactor.
+  energyPulse(x, y) {
+    if (!this.enabled) return;
+    this.flashes.push({ x, y, age: 0, life: 0.45, r: 22, color: '#5fd9ff', kind: 'ring' });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      this.spark(x, y, Math.cos(a) * 2.2, Math.sin(a) * 2.2 - 1, { color: i % 2 ? '#7fe3ff' : '#d6f7ff', life: 0.55, lift: 1.0 });
+    }
+  }
+
   ambient(biome, dt) {
     if (!this.enabled || this.bodies.length > MAX_BODIES - 60) return;
     const W = this.W;
