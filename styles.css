@@ -559,3 +559,10 @@ button.lo { position: relative; width: 100%; text-align: left; color: inherit; f
 .lo-hint { margin: -2px 0 6px; font-size: 11px; color: var(--muted); }
 @keyframes pickpulse { 50% { background: #1a2331; } }
 @media (prefers-reduced-motion: reduce) { .lo.pick:not(.sel) { animation: none; } }
+
+/* Attack / Skills pickers: one clear column with the full name and details */
+.lo-grid.pickmode { grid-template-columns: 1fr; gap: 6px; }
+.pickmode .lo { grid-template-columns: 40px minmax(0, 1fr); padding: 6px 34px 6px 6px; }
+.pickmode .lo-t b { font-size: 13px; }
+.pickmode .lo-t em { font-size: 11px; }
+.pickmode .lo kbd { top: 50%; right: 12px; transform: translateY(-50%); font-size: 13px; }

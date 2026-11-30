@@ -50,6 +50,7 @@ function cuboid(ctx, cx, cy, height, top, s = 1) {
     ctx.fillRect(cx - half, Math.round(cy - height - d + j), half * 2, 1);
   }
 }
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 const R = (ctx, x, y, w, h2, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h2); };
 
 export class CombatScene {
@@ -330,7 +331,7 @@ export class CombatScene {
     const robot = u.kind === 'robot';
     this.el.enBlock.hidden = !u.maxEnergy;
     this.el.card.className = `deck-panel cb-card ${u.team}`;
-    this.el.card.replaceChildren(
+    fill(this.el.card,
       h('div', { class: 'cu-head' },
         h('div', { class: 'cu-portrait' }, this.portrait(u, 64)),
         h('div', { class: 'cu-id' },
@@ -355,9 +356,10 @@ export class CombatScene {
     const rows = [['armL', 'Left arm', 'weapon'], ['armR', 'Right arm', 'weapon'], ['shoulderL', 'Left shoulder', 'part'], ['shoulderR', 'Right shoulder', 'part'], ['back', 'Back module', 'part'], ['core', 'Core', 'part']];
     const cells = rows.map(([slot, label, kind]) => {
       const part = r.part(slot);
-      if (!part) return h('div', { class: 'lo empty' }, h('div', { class: 'lo-ico' }), h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: 'Empty' })));
+      if (!part) return { type: 'other', el: h('div', { class: 'lo empty' }, h('div', { class: 'lo-ico' }), h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: 'Empty' }))) };
       const wi = u.weapons.findIndex((z) => z.slot === slot), ai = u.abilities.findIndex((z) => z.slot === slot);
-      let sub = '', act = null, dis = false, sel = false, key = null, title = part.name, ab = false, pick = false;
+      let sub = '', act = null, dis = false, sel = false, key = null, title = part.name, ab = false, pick = false, nameText = part.name;
+      const type = wi >= 0 ? 'weapon' : ai >= 0 ? 'skill' : 'other';
       if (wi >= 0) {
         const w = u.weapons[wi];
         const power = Math.round((w.attack + u.bonusAtk) * w.def.dmgMult * u.fx.dmgMult * e.cfg.damage.scale);
@@ -368,26 +370,30 @@ export class CombatScene {
       } else if (ai >= 0) {
         const a = u.abilities[ai]; ab = true;
         sub = a.cd > 0 ? `Ready in ${a.cd} turn${a.cd > 1 ? 's' : ''}` : `${a.name} \u00B7 EN ${a.def.energy}`;
+        if (pickS) { nameText = a.name; sub = a.cd > 0 ? `Ready in ${a.cd} turn${a.cd > 1 ? 's' : ''}` : `EN ${a.def.energy} \u00B7 CD ${a.def.cooldown} \u00B7 ${a.def.desc}`; }
         key = String(u.weapons.length + ai + 1); sel = this.mode === 'ability' && this.modeIndex === ai; pick = pickS;
         dis = u.ap < 1 || a.cd > 0 || u.energy < a.def.energy; title = dis ? (a.cd > 0 ? `Ready in ${a.cd} turns` : u.ap < 1 ? 'No actions left' : `Needs ${a.def.energy} energy`) : a.def.desc;
         act = () => { if (a.def.kind === 'missile') { if (sel) { this.flyout = null; this.setMode('move'); } else { this.flyout = 'skills'; this.setMode('ability', ai); } } else this.doAbility(ai); };
       } else if (slot === 'core') sub = `Energy ${part.stats.energy} \u00B7 Power ${part.powerOutput}`;
       else sub = 'Passive bonus';
       const inner = [h('div', { class: 'lo-ico' }, partIcon(this.renderer, part, slot === 'core' ? 'part' : kind, 36)),
-        h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: part.name }), h('em', { text: sub })), key && live ? h('kbd', { text: key }) : null];
+        h('div', { class: 'lo-t' }, h('small', { text: label }), h('b', { text: nameText }), h('em', { text: sub })), key && live ? h('kbd', { text: key }) : null];
       const cls = `lo${act && live ? ' act' : ''}${ab ? ' ab' : ''}${sel ? ' sel' : ''}${pick && !dis ? ' pick' : ''}`;
-      if (!(act && live)) return h('div', { class: cls, title }, ...inner);
+      if (!(act && live)) return { type, el: h('div', { class: cls, title }, ...inner) };
       const b = h('button', { type: 'button', class: cls, title, onclick: act }, ...inner);
       if (dis) b.disabled = true;
-      return b;
+      return { type, el: b };
     });
     const nm = (z) => (r.part(z) ? r.part(z).name : '-');
+    const picking = pickW || pickS;
     const heading = pickW ? 'Choose a weapon' : pickS ? 'Choose a skill' : 'Equipped loadout';
-    box.className = 'deck-panel cb-loadout' + (pickW || pickS ? ' picking' : '');
-    box.replaceChildren(h('h3', { text: heading }),
-      live && !pickW && !pickS ? h('p', { class: 'lo-hint', text: 'Click a weapon or skill to use it' }) : null,
-      h('div', { class: 'lo-grid' }, ...cells),
-      h('div', { class: 'lo-foot', text: `${nm('chassis')} \u00B7 ${nm('head')} \u00B7 ${nm('legs')}` }));
+    // Attack -> only the weapons. Skills -> only the skills. Otherwise the full equipped loadout.
+    const shown = cells.filter((c) => (pickW ? c.type === 'weapon' : pickS ? c.type === 'skill' : true)).map((c) => c.el);
+    box.className = 'deck-panel cb-loadout' + (picking ? ' picking' : '');
+    fill(box, h('h3', { text: heading }),
+      live && !picking ? h('p', { class: 'lo-hint', text: 'Click a weapon or skill to use it' }) : null,
+      h('div', { class: 'lo-grid' + (picking ? ' pickmode' : '') }, ...shown),
+      picking ? null : h('div', { class: 'lo-foot', text: `${nm('chassis')} \u00B7 ${nm('head')} \u00B7 ${nm('legs')}` }));
   }
 
   renderCommands() {
@@ -426,7 +432,7 @@ export class CombatScene {
   toggleSkills() {
     if (!this.myTurn) return;
     this.flyout = this.flyout === 'skills' ? null : 'skills';
-    if (this.mode === 'ability') this.setMode('move'); else this.refreshUI();
+    if (this.mode !== 'move') this.setMode('move'); else this.refreshUI();   // also cancels weapon / missile targeting
   }
 
   endPress() {
@@ -512,7 +518,7 @@ export class CombatScene {
     }
     if (view) {
       tip.hidden = false;
-      tip.replaceChildren(h('div', { class: 'tt-name', text: view.title }), view.big ? h('div', { class: `tt-big ${view.bigClass}`, text: view.big }) : null,
+      fill(tip, h('div', { class: 'tt-name', text: view.title }), view.big ? h('div', { class: `tt-big ${view.bigClass}`, text: view.big }) : null,
         ...(view.rows || []).map(([l, v]) => h('div', { class: 'tt-row' }, h('span', { text: l }), h('b', { text: String(v) }))), view.note ? h('div', { class: 'tt-note', text: view.note }) : null);
       const sr = this.el.canvas.parentElement.getBoundingClientRect();
       tip.style.left = `${Math.max(4, Math.min(ev.clientX - sr.left + 16, sr.width - 170))}px`;
